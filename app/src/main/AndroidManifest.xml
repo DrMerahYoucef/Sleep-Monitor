@@ -45,15 +45,6 @@
             android:exported="false"
             android:foregroundServiceType="microphone" />
 
-        <service
-            android:name=".service.SleepCallScreeningService"
-            android:exported="true"
-            android:permission="android.permission.BIND_SCREENING_SERVICE">
-            <intent-filter>
-                <action android:name="android.telecom.CallScreeningService" />
-            </intent-filter>
-        </service>
-
         <receiver
             android:name=".service.SmartAlarmReceiver"
             android:exported="false" />

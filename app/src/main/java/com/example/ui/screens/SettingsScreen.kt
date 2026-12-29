@@ -209,8 +209,8 @@ fun SettingsScreen(
                                 granted = uiState.hasPolicyAccess,
                             )
                             PermissionBadge(
-                                label = "Call Screening",
-                                granted = uiState.hasCallScreeningRole,
+                                label = "Media Allowed",
+                                granted = true,
                             )
                         }
                     }

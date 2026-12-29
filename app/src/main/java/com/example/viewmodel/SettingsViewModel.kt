@@ -34,7 +34,6 @@ data class SettingsUiState(
     val statusMessage: String? = null,
     val errorMessage: String? = null,
     val hasPolicyAccess: Boolean = false,
-    val hasCallScreeningRole: Boolean = false,
 )
 
 class SettingsViewModel(
@@ -62,10 +61,7 @@ class SettingsViewModel(
 
     fun refreshPermissionStates() {
         _uiState.update {
-            it.copy(
-                hasPolicyAccess = dndManager.hasPolicyAccess(),
-                hasCallScreeningRole = dndManager.hasCallScreeningRole(),
-            )
+            it.copy(hasPolicyAccess = dndManager.hasPolicyAccess())
         }
     }
 

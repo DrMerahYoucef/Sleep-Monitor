@@ -34,7 +34,6 @@ import androidx.compose.material.icons.filled.Contacts
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.DoNotDisturbOn
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PhoneInTalk
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -115,12 +114,6 @@ fun SleepDndScreen(
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    val roleLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult(),
-    ) {
-        viewModel.refreshPermissionStates()
     }
 
     val contactPickerLauncher = rememberLauncherForActivityResult(
@@ -322,7 +315,7 @@ fun SleepDndScreen(
                 }
             }
 
-            // Permissions checklist (DND Policy + CallScreeningService Role)
+            // Permission checklist (native DND Policy only — no Caller ID role)
             item {
                 OledCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
@@ -334,23 +327,16 @@ fun SleepDndScreen(
                     PermissionActionRow(
                         icon = Icons.Default.Security,
                         title = "Notification Policy Access",
-                        subtitle = "Allows switching to Priority DND and restoring it at wake-up",
+                        subtitle = "Switches to Priority DND while keeping alarms, YouTube/media audio, and starred contacts allowed",
                         granted = uiState.hasPolicyAccess,
                         onGrant = { context.startActivity(dndManager.createPolicyAccessIntent()) },
                         testTag = "grant_dnd_policy_button",
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
-                    PermissionActionRow(
-                        icon = Icons.Default.PhoneInTalk,
-                        title = "Call Screening Role",
-                        subtitle = "Silences non-whitelisted calls while letting priority contacts ring",
-                        granted = uiState.hasCallScreeningRole,
-                        onGrant = {
-                            dndManager.createCallScreeningRoleIntent()?.let {
-                                roleLauncher.launch(it)
-                            }
-                        },
-                        testTag = "grant_call_screening_button",
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "Tip: Without a default Caller ID app role, Android's Priority DND lets starred (favorite) contacts ring through automatically while silencing all other calls and notifications.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary,
                     )
                 }
             }

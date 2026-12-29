@@ -58,8 +58,54 @@ jobs:
             exit 1
           fi
 
-          # Strip accidental line breaks/spaces before decoding
-          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_FILE"
+          # Safely normalize and decode KEYSTORE_BASE64 without ever printing its value
+          python3 - <<'PY'
+          import base64, os, re, sys
+
+          raw = os.environ.get("KEYSTORE_BASE64", "")
+          # Strip whitespace and optional surrounding quotes
+          cleaned = "".join(raw.split()).strip().strip('"').strip("'")
+          # Strip optional data URL prefix
+          if "base64," in cleaned[:80]:
+              cleaned = cleaned.split("base64,", 1)[1]
+          # Support URL-safe base64 alphabet (- and _)
+          cleaned = cleaned.replace("-", "+").replace("_", "/")
+
+          bad_chars = re.sub(r"[A-Za-z0-9+/=]", "", cleaned)
+          if bad_chars:
+              print(
+                  "::error::KEYSTORE_BASE64 contains non-Base64 characters "
+                  f"(cleaned length={len(cleaned)}). Re-encode the .jks file with:\n"
+                  "  Linux:   base64 -w 0 my-upload-key.jks\n"
+                  "  macOS:   base64 -i my-upload-key.jks | tr -d '\\n'\n"
+                  "  Windows: [Convert]::ToBase64String([IO.File]::ReadAllBytes('my-upload-key.jks'))"
+              )
+              sys.exit(1)
+
+          # Restore missing trailing '=' padding if needed
+          rem = len(cleaned) % 4
+          if rem == 1:
+              print(
+                  "::error::KEYSTORE_BASE64 looks truncated or corrupted "
+                  f"(cleaned length={len(cleaned)}, mod 4 == 1). Please copy the full Base64 string again."
+              )
+              sys.exit(1)
+          if rem in (2, 3):
+              cleaned += "=" * (4 - rem)
+
+          try:
+              data = base64.b64decode(cleaned, validate=True)
+          except Exception as exc:
+              print(f"::error::Failed to decode KEYSTORE_BASE64 ({type(exc).__name__}). Re-encode the .jks file and update the secret.")
+              sys.exit(1)
+
+          if len(data) < 64:
+              print(f"::error::Decoded keystore is unexpectedly small ({len(data)} bytes). Make sure you encoded the actual .jks file, not its filename or path.")
+              sys.exit(1)
+
+          with open(os.environ["KEYSTORE_FILE"], "wb") as f:
+              f.write(data)
+          PY
           chmod 600 "$KEYSTORE_FILE"
 
           # Verify the keystore opens and contains the expected alias (no secrets printed)
