@@ -15,9 +15,6 @@ jobs:
     permissions:
       contents: write
 
-    env:
-      KEYSTORE_FILE: ${{ runner.temp }}/release-keystore.jks
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -36,6 +33,7 @@ jobs:
 
       - name: Validate secrets and decode release keystore
         env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release-keystore.jks
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.RELEASE_SIGNING_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
@@ -99,4 +97,6 @@ jobs:
 
       - name: Clean up temporary keystore
         if: always()
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release-keystore.jks
         run: rm -f "$KEYSTORE_FILE"
