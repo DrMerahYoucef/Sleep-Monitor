@@ -1,0 +1,6 @@
+{
+  "name": "Sleep Monitor",
+  "description": "Pitch-black OLED sleep tracker with nighttime sound logging, smart alarm, offline ambient soundscapes, Gemini AI sleep insights, and contact-whitelisted Sleep DND.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
